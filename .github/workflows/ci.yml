@@ -1,29 +1,24 @@
-name: Node.js CI/CD
+name: Docker CI
 
 on:
   push:
     branches: [ "main" ]
 
 jobs:
-  build:
+  docker:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
+      - name: Build Docker image
+        run: docker build -t devops-backend .
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Start server
+      - name: Run container
         run: |
-          node index.js &
-          sleep 5
+          docker run -d -p 5000:5000 --name test-container devops-backend
+          sleep 10
 
-      - name: Health check
+      - name: Test API
         run: curl http://localhost:5000/health
